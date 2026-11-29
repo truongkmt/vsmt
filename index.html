@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng Ký Dọn Dẹp Vệ Sinh Môi Trường</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <div class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- Tiêu đề -->
+    <header class="border-b border-slate-200 pb-3">
+      <h1 class="text-xl sm:text-2xl font-bold text-slate-900">
+        Đăng Ký Dọn Dẹp Vệ Sinh Môi Trường
+      </h1>
+    </header>
+
+    <!-- Cấu hình lưu Google Sheets -->
+    <section aria-labelledby="sheets-heading" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 id="sheets-heading" class="text-base font-semibold text-slate-900">
+          Đồng bộ Google Sheets (Apps Script Web App)
+        </h2>
+        <span id="sheetSyncStatus" class="text-xs font-medium text-slate-500">
+          Chưa cấu hình URL Web App
+        </span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="sheetUrlInput"
+          type="url"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+        />
+        <button
+          id="saveSheetUrlBtn"
+          type="button"
+          class="rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-medium text-sm px-4 py-2 transition-colors cursor-pointer whitespace-nowrap"
+        >
+          Lưu URL
+        </button>
+        <button
+          id="testSheetUrlBtn"
+          type="button"
+          class="rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium text-sm px-3.5 py-2 transition-colors cursor-pointer whitespace-nowrap"
+        >
+          Kiểm tra gửi
+        </button>
+      </div>
+
+      <details class="mt-3 text-xs text-slate-600">
+        <summary class="cursor-pointer font-medium text-slate-700 hover:text-emerald-700 select-none">
+          Hướng dẫn nhanh tạo Google Apps Script Web App nhận dữ liệu
+        </summary>
+        <ol class="list-decimal list-inside mt-2 space-y-1.5 leading-relaxed bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <li>Mở <strong>Google Sheets</strong>, vào <strong>Tiện ích mở rộng (Extensions)</strong> &rarr; <strong>Apps Script</strong>.</li>
+          <li>Dán hàm <code>doPost(e)</code> để đọc <code>JSON.parse(e.postData.contents)</code> (gồm <code>action</code>: <code>create</code>, <code>update_status</code>, <code>delete</code>, <code>clear_all</code> và <code>record</code>) rồi ghi/cập nhật/xóa dòng trên sheet theo <code>id</code>.</li>
+          <li>Nhấn <strong>Triển khai (Deploy)</strong> &rarr; <strong>Tùy chọn triển khai mới (New deployment)</strong> &rarr; chọn loại <strong>Ứng dụng web (Web app)</strong>, đặt quyền truy cập <strong>Bất kỳ ai (Anyone)</strong>, rồi dán URL <code>.../exec</code> vào ô phía trên và nhấn <strong>Lưu URL</strong>.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- Biểu mẫu đăng ký -->
+    <section aria-labelledby="form-heading" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+      <h2 id="form-heading" class="text-base font-semibold text-slate-900 mb-4">
+        Biểu mẫu đăng ký
+      </h2>
+
+      <div id="formError" class="hidden mb-4 rounded-lg bg-red-50 border border-red-200 px-3.5 py-2 text-sm text-red-700" role="alert"></div>
+
+      <form id="registerForm" novalidate class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 1. Người đăng ký -->
+          <div>
+            <label for="registrant" class="block text-sm font-medium text-slate-700 mb-1">
+              Người đăng ký <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="registrant"
+              name="registrant"
+              type="text"
+              required
+              placeholder="Nhập họ tên người đăng ký"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+
+          <!-- 2. Địa điểm -->
+          <div>
+            <label for="location" class="block text-sm font-medium text-slate-700 mb-1">
+              Địa điểm <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="location"
+              name="location"
+              type="text"
+              required
+              placeholder="Nhập địa điểm dọn dẹp"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 3. Nhân dịp -->
+          <div>
+            <label for="occasion" class="block text-sm font-medium text-slate-700 mb-1">
+              Nhân dịp <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="occasion"
+              name="occasion"
+              type="text"
+              required
+              placeholder="Ví dụ: Ngày Môi trường Thế giới, Chủ nhật xanh..."
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+          </div>
+
+          <!-- 4. Tháng -->
+          <div>
+            <label for="month" class="block text-sm font-medium text-slate-700 mb-1">
+              Tháng <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="month"
+              name="month"
+              required
+              class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            >
+              <option value="">-- Chọn tháng --</option>
+              <option value="Tháng 1">Tháng 1</option>
+              <option value="Tháng 2">Tháng 2</option>
+              <option value="Tháng 3">Tháng 3</option>
+              <option value="Tháng 4">Tháng 4</option>
+              <option value="Tháng 5">Tháng 5</option>
+              <option value="Tháng 6">Tháng 6</option>
+              <option value="Tháng 7">Tháng 7</option>
+              <option value="Tháng 8">Tháng 8</option>
+              <option value="Tháng 9">Tháng 9</option>
+              <option value="Tháng 10">Tháng 10</option>
+              <option value="Tháng 11">Tháng 11</option>
+              <option value="Tháng 12">Tháng 12</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 5. Ghi chú -->
+        <div>
+          <label for="notes" class="block text-sm font-medium text-slate-700 mb-1">
+            Ghi chú
+          </label>
+          <input
+            id="notes"
+            name="notes"
+            type="text"
+            placeholder="Ghi chú thêm (tùy chọn)"
+            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          />
+        </div>
+
+        <div class="pt-1">
+          <button
+            type="submit"
+            class="w-full sm:w-auto rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm px-5 py-2.5 transition-colors cursor-pointer"
+          >
+            Gửi đăng ký
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Bảng danh sách đăng ký -->
+    <section aria-labelledby="list-heading" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 id="list-heading" class="text-base font-semibold text-slate-900">
+          Danh sách đăng ký (<span id="totalCount">0</span>)
+        </h2>
+        <button
+          id="clearAllBtn"
+          type="button"
+          class="text-xs font-medium text-red-600 hover:text-red-800 px-2.5 py-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+        >
+          Xóa tất cả
+        </button>
+      </div>
+
+      <div id="tableContainer" class="text-sm text-slate-500">
+        Chưa có đăng ký nào.
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'env_cleanup_simple_v1';
+      const SHEET_URL_KEY = 'env_cleanup_sheet_webapp_url_v1';
+      // URL mẫu Google Apps Script Web App điền sẵn ngay trên trang index để dễ nhận biết và thay thế
+      const DEFAULT_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwoIryONkoneCUICUADd8Zdgn_qP1GPwSJzxkV6_1GLq5RFW3rQKI0VrhopO2VnFZNAGA/exec';
+
+      const registerForm = document.getElementById('registerForm');
+      const formError = document.getElementById('formError');
+      const totalCount = document.getElementById('totalCount');
+      const tableContainer = document.getElementById('tableContainer');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const sheetUrlInput = document.getElementById('sheetUrlInput');
+      const saveSheetUrlBtn = document.getElementById('saveSheetUrlBtn');
+      const testSheetUrlBtn = document.getElementById('testSheetUrlBtn');
+      const sheetSyncStatus = document.getElementById('sheetSyncStatus');
+
+      // Đọc danh sách từ localStorage có xử lý lỗi an toàn
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const data = raw ? JSON.parse(raw) : [];
+          return Array.isArray(data) ? data : [];
+        } catch (err) {
+          console.error('Lỗi đọc localStorage:', err);
+          return [];
+        }
+      }
+
+      // Lưu danh sách vào localStorage có xử lý lỗi an toàn
+      function saveRecords(records) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          console.error('Lỗi lưu localStorage:', err);
+        }
+      }
+
+      // Đọc URL Google Apps Script Web App từ localStorage (mặc định dùng URL mẫu trên trang index)
+      function loadSheetUrl() {
+        try {
+          const saved = localStorage.getItem(SHEET_URL_KEY);
+          if (saved !== null) {
+            return saved.trim();
+          }
+          return DEFAULT_SHEET_WEBAPP_URL;
+        } catch (err) {
+          console.error('Lỗi đọc URL Google Sheets:', err);
+          return DEFAULT_SHEET_WEBAPP_URL;
+        }
+      }
+
+      // Lưu URL Google Apps Script Web App vào localStorage
+      function saveSheetUrl(url) {
+        try {
+          localStorage.setItem(SHEET_URL_KEY, url.trim());
+        } catch (err) {
+          console.error('Lỗi lưu URL Google Sheets:', err);
+        }
+      }
+
+      // Cập nhật nhãn trạng thái đồng bộ Google Sheets
+      function setSyncStatus(text, tone) {
+        sheetSyncStatus.textContent = text;
+        sheetSyncStatus.className = 'text-xs font-medium ';
+        if (tone === 'success') {
+          sheetSyncStatus.className += 'text-emerald-700';
+        } else if (tone === 'warn') {
+          sheetSyncStatus.className += 'text-amber-700';
+        } else if (tone === 'error') {
+          sheetSyncStatus.className += 'text-red-600';
+        } else {
+          sheetSyncStatus.className += 'text-slate-500';
+        }
+      }
+
+      // Gửi dữ liệu dạng POST sang Google Apps Script Web App với chữ ký syncToGoogleSheet(action, item)
+      async function syncToGoogleSheet(action, item) {
+        const url = loadSheetUrl();
+        if (!url) {
+          setSyncStatus('Đã lưu local (chưa nhập URL Google Sheets)', 'warn');
+          return { ok: false, skipped: true };
+        }
+
+        const recordData = item || null;
+        const bodyData = {
+          action,
+          sentAt: new Date().toISOString(),
+          id: recordData && recordData.id ? recordData.id : null,
+          status: recordData && recordData.status ? recordData.status : null,
+          record: recordData,
+          item: recordData
+        };
+
+        setSyncStatus('Đang đồng bộ sang Google Sheets...', 'info');
+
+        try {
+          // Dùng text/plain + mode: 'no-cors' để tránh lỗi preflight CORS của Google Apps Script Web App
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(bodyData)
+          });
+
+          const timeLabel = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          if (url === DEFAULT_SHEET_WEBAPP_URL) {
+            setSyncStatus(`Đã gửi thử tới URL mẫu lúc ${timeLabel} (hãy thay bằng URL thực tế)`, 'warn');
+          } else {
+            setSyncStatus(`Đã gửi sang Google Sheets lúc ${timeLabel}`, 'success');
+          }
+          return { ok: true };
+        } catch (err) {
+          console.error('Lỗi gửi dữ liệu tới Google Sheets:', err);
+          setSyncStatus('Lỗi mạng khi gửi Google Sheets (đã lưu local)', 'error');
+          return { ok: false, error: err };
+        }
+      }
+
+      // Escape chuỗi để hiển thị an toàn trong HTML
+      function escapeHtml(value) {
+        const div = document.createElement('div');
+        div.textContent = value == null ? '' : String(value);
+        return div.innerHTML;
+      }
+
+      // Kiểm tra các trường bắt buộc
+      function validate(entry) {
+        if (!entry.registrant) {
+          return 'Vui lòng nhập người đăng ký.';
+        }
+        if (!entry.location) {
+          return 'Vui lòng nhập địa điểm.';
+        }
+        if (!entry.occasion) {
+          return 'Vui lòng nhập nhân dịp.';
+        }
+        if (!entry.month) {
+          return 'Vui lòng chọn tháng.';
+        }
+        return '';
+      }
+
+      // Hiển thị badge trạng thái đăng ký
+      function renderStatusBadge(status) {
+        if (status === 'Đã duyệt') {
+          return '<span class="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">Đã duyệt</span>';
+        }
+        return '<span class="inline-flex items-center rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap">Chờ duyệt</span>';
+      }
+
+      // Hiển thị bảng danh sách đăng ký theo đúng thứ tự cột yêu cầu
+      function renderTable() {
+        const records = loadRecords();
+        totalCount.textContent = String(records.length);
+
+        if (records.length === 0) {
+          tableContainer.innerHTML = '<p class="text-sm text-slate-500">Chưa có đăng ký nào.</p>';
+          return;
+        }
+
+        const rowsHtml = records
+          .map((item) => {
+            const isApproved = item.status === 'Đã duyệt';
+            const approveBtnLabel = isApproved ? 'Bỏ duyệt' : 'Duyệt';
+            const approveBtnClass = isApproved
+              ? 'border-slate-300 text-slate-700 hover:bg-slate-100'
+              : 'border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700';
+
+            return `
+              <tr class="border-b border-slate-100 last:border-b-0 align-top">
+                <td class="py-3 pr-3 font-medium text-slate-900">${escapeHtml(item.registrant)}</td>
+                <td class="py-3 pr-3 text-slate-800">${escapeHtml(item.location)}</td>
+                <td class="py-3 pr-3 text-slate-700">${escapeHtml(item.occasion)}</td>
+                <td class="py-3 pr-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.month)}</td>
+                <td class="py-3 pr-3 text-slate-600">${escapeHtml(item.notes || '—')}</td>
+                <td class="py-3 pr-3">${renderStatusBadge(item.status)}</td>
+                <td class="py-3 whitespace-nowrap">
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-action="toggle-approve"
+                      data-id="${escapeHtml(item.id)}"
+                      class="rounded-lg border ${approveBtnClass} px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
+                    >
+                      ${approveBtnLabel}
+                    </button>
+                    <button
+                      type="button"
+                      data-action="delete"
+                      data-id="${escapeHtml(item.id)}"
+                      class="rounded-lg border border-red-200 text-red-600 hover:bg-red-50 px-2 py-1 text-xs font-medium transition-colors cursor-pointer"
+                      title="Xóa bản ghi"
+                    >
+                      Xóa
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        tableContainer.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th class="py-2.5 pr-3">Người đăng ký</th>
+                  <th class="py-2.5 pr-3">Địa điểm</th>
+                  <th class="py-2.5 pr-3">Nhân dịp</th>
+                  <th class="py-2.5 pr-3">Tháng</th>
+                  <th class="py-2.5 pr-3">Ghi chú</th>
+                  <th class="py-2.5 pr-3">Trạng thái đăng ký</th>
+                  <th class="py-2.5">Duyệt / Xóa</th>
+                </tr>
+              </thead>
+              <tbody class="text-sm">
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Lưu URL Apps Script Web App
+      saveSheetUrlBtn.addEventListener('click', () => {
+        const url = sheetUrlInput.value.trim();
+        saveSheetUrl(url);
+        if (!url) {
+          setSyncStatus('Đã xóa URL Google Sheets (chỉ lưu local)', 'warn');
+          return;
+        }
+        if (!/^https?:\/\//i.test(url)) {
+          setSyncStatus('URL cần bắt đầu bằng http:// hoặc https://', 'error');
+          return;
+        }
+        if (url === DEFAULT_SHEET_WEBAPP_URL) {
+          setSyncStatus('Đang dùng URL mẫu — hãy dán URL Web App thật để ghi dữ liệu', 'warn');
+          return;
+        }
+        setSyncStatus('Đã lưu URL Google Sheets', 'success');
+      });
+
+      // Kiểm tra gửi thử tới Web App
+      testSheetUrlBtn.addEventListener('click', () => {
+        const currentInputUrl = sheetUrlInput.value.trim();
+        if (currentInputUrl !== loadSheetUrl()) {
+          saveSheetUrl(currentInputUrl);
+        }
+        if (!loadSheetUrl()) {
+          setSyncStatus('Vui lòng nhập URL Google Apps Script trước khi kiểm tra', 'warn');
+          sheetUrlInput.focus();
+          return;
+        }
+        syncToGoogleSheet('ping', null);
+      });
+
+      // Xử lý gửi biểu mẫu đăng ký mới
+      registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        formError.classList.add('hidden');
+        formError.textContent = '';
+
+        const entry = {
+          id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7),
+          registrant: document.getElementById('registrant').value.trim(),
+          location: document.getElementById('location').value.trim(),
+          occasion: document.getElementById('occasion').value.trim(),
+          month: document.getElementById('month').value,
+          notes: document.getElementById('notes').value.trim(),
+          status: 'Chờ duyệt'
+        };
+
+        const errorMsg = validate(entry);
+        if (errorMsg) {
+          formError.textContent = errorMsg;
+          formError.classList.remove('hidden');
+          return;
+        }
+
+        const records = loadRecords();
+        records.unshift(entry);
+        saveRecords(records);
+        renderTable();
+
+        registerForm.reset();
+        document.getElementById('registrant').focus();
+
+        syncToGoogleSheet('create', entry);
+      });
+
+      // Xử lý nút Duyệt / Bỏ duyệt và Xóa trên từng dòng
+      tableContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action][data-id]');
+        if (!btn) return;
+
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const records = loadRecords();
+
+        if (action === 'toggle-approve') {
+          let changedRecord = null;
+          const updated = records.map((item) => {
+            if (item.id === id) {
+              changedRecord = {
+                ...item,
+                status: item.status === 'Đã duyệt' ? 'Chờ duyệt' : 'Đã duyệt'
+              };
+              return changedRecord;
+            }
+            return item;
+          });
+          saveRecords(updated);
+          renderTable();
+
+          if (changedRecord) {
+            syncToGoogleSheet('update_status', changedRecord);
+          }
+        } else if (action === 'delete') {
+          const targetRecord = records.find((item) => item.id === id) || { id };
+          const filtered = records.filter((item) => item.id !== id);
+          saveRecords(filtered);
+          renderTable();
+
+          syncToGoogleSheet('delete', targetRecord);
+        }
+      });
+
+      // Xóa tất cả bản ghi trên trình duyệt
+      clearAllBtn.addEventListener('click', () => {
+        saveRecords([]);
+        renderTable();
+        syncToGoogleSheet('clear_all', null);
+      });
+
+      // Khởi tạo URL đã lưu hoặc URL mẫu và bảng khi mở trang
+      const activeUrl = loadSheetUrl();
+      sheetUrlInput.value = activeUrl;
+      if (!activeUrl) {
+        setSyncStatus('Chưa cấu hình URL Web App', 'warn');
+      } else if (activeUrl === DEFAULT_SHEET_WEBAPP_URL) {
+        setSyncStatus('Đang hiển thị URL mẫu — thay bằng URL Web App và nhấn Lưu URL', 'warn');
+      } else {
+        setSyncStatus('Đã sẵn sàng đồng bộ Google Sheets', 'success');
+      }
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
